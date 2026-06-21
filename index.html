@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mein Planer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F7F7F6;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#1A1A1A;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+button:hover{opacity:.82}
+input,select,textarea{font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:#4F7CEC!important;background:#fff!important;box-shadow:0 0 0 2.5px #EEF3FF!important;outline:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#E0E0DE;border-radius:99px}
+#app{display:flex;min-height:100vh}
+.sidebar{width:224px;min-width:224px;background:#fff;border-right:1px solid #E8E8E7;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.main{flex:1;overflow-y:auto;min-width:0}
+.content{padding:32px 36px 80px;max-width:860px;margin:0 auto}
+.mob-bar{display:none;position:fixed;top:0;left:0;right:0;background:#fff;border-bottom:1px solid #E8E8E7;padding:12px 16px;z-index:100;justify-content:space-between;align-items:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.22);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:300}
+.modal-box{background:#fff;border-radius:14px;padding:26px;width:420px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,.15)}
+.card{background:#fff;border:1px solid #E8E8E7;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card-sm{background:#fff;border:1px solid #E8E8E7;border-radius:10px;padding:13px 15px;margin-bottom:9px}
+.row{display:flex;align-items:center}
+.prog-wrap{border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .4s}
+.sect-label{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.inp{width:100%;padding:8px 10px;border:1px solid #E8E8E7;border-radius:7px;font-size:13px;color:#1A1A1A;background:#FAFAFA;box-sizing:border-box}
+.sel{width:100%;padding:8px 10px;border:1px solid #E8E8E7;border-radius:7px;font-size:12.5px;color:#1A1A1A;background:#FAFAFA}
+.btn{padding:8px 16px;font-size:13px;font-weight:500;border-radius:7px;border:none;background:#1A1A1A;color:#fff}
+.btn-sm{padding:5px 11px;font-size:11.5px;font-weight:500;border-radius:7px;border:none;background:#F2F2F1;color:#555}
+.btn-ghost{padding:8px 16px;font-size:13px;font-weight:500;border-radius:7px;border:none;background:#F2F2F1;color:#555}
+.del-btn{background:none;border:none;color:#C0C0BE;font-size:18px;line-height:1;padding:0 2px;flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:6px;width:100%;text-align:left;border:none;font-size:13px;font-weight:400;color:#555;background:transparent;transition:background .1s;cursor:pointer}
+.nav-item.active{font-weight:600;color:#1A1A1A;background:#EEF3FF}
+.nav-item.child{padding:6px 10px 6px 30px;font-size:12.5px;color:#888}
+.nav-item.child.active{font-weight:600;color:#1A1A1A;background:#EEF3FF}
+.fab{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fab-main{width:46px;height:46px;border-radius:50%;background:#1A1A1A;color:#fff;font-size:24px;border:none;box-shadow:0 4px 18px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.fab-opt{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E8E8E7;border-radius:99px;padding:8px 15px 8px 11px;font-size:13px;font-weight:500;box-shadow:0 2px 12px rgba(0,0,0,.09);white-space:nowrap}
+.check-btn{border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.habit-grid{display:grid;grid-template-columns:100px repeat(7,1fr);gap:4px;align-items:center}
+.fg{margin-bottom:13px}
+.fg-label{font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px}
+.badge-biz{background:#EFF6FF;color:#1E40AF}
+.badge-priv{background:#F0FDF4;color:#166534}
+@media(max-width:720px){
+  .sidebar{display:none}
+  .mob-bar{display:flex!important}
+  .content{padding:16px 14px 80px!important;margin-top:52px}
+  .grid4{grid-template-columns:1fr 1fr}
+  .habit-grid{grid-template-columns:80px repeat(7,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+const SK="planner_v3", HK="habits_v3";
+const lsLoad=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}};
+const lsSave=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmtD=d=>d.toISOString().split("T")[0];
+const todayStr=()=>fmtD(new Date());
+const weekBounds=(off=0)=>{
+  const n=new Date(),m=new Date(n);
+  m.setDate(n.getDate()-((n.getDay()+6)%7)+off*7);m.setHours(0,0,0,0);
+  const s=new Date(m);s.setDate(m.getDate()+6);s.setHours(23,59,59,999);
+  return{start:m,end:s};
+};
+const inWeek=(ds,off=0)=>{if(!ds)return false;const d=new Date(ds),{start,end}=weekBounds(off);return d>=start&&d<=end};
+const fmtDate=s=>{if(!s)return"";return new Date(s).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})};
+const fmtTime=s=>s?s.slice(0,5):"";
+const WD=["Mo","Di","Mi","Do","Fr","Sa","So"];
+const WDFULL=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
+const dIdx=ds=>(new Date(ds).getDay()+6)%7;
+const last7=()=>Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return fmtD(d)});
+
+const HABITS=[
+  {id:"sleep",label:"Schlaf",icon:"🌙",type:"number",unit:"Std",target:8,color:"#7C5CEC",colorBg:"#F3F0FF"},
+  {id:"lesen",label:"Lesen",icon:"📖",type:"check",unit:"10 min",target:1,color:"#4F7CEC",colorBg:"#EEF3FF"},
+  {id:"medit",label:"Meditation",icon:"🧘",type:"check",unit:"10 min",target:1,color:"#22C55E",colorBg:"#F0FDF4"},
+];
+
+const C={
+  bg:"#F7F7F6",white:"#FFFFFF",border:"#E8E8E7",borderL:"#F2F2F1",
+  text:"#1A1A1A",muted:"#888",faint:"#C0C0BE",
+  accent:"#4F7CEC",accentBg:"#EEF3FF",
+  green:"#22C55E",greenBg:"#F0FDF4",
+  orange:"#EA580C",orangeBg:"#FFF7ED",
+  purple:"#7C5CEC",purpleBg:"#F3F0FF",
+  red:"#DC2626",redBg:"#FFF1F1",
+  biz:"#1E40AF",bizBg:"#EFF6FF",
+  priv:"#166534",privBg:"#F0FDF4",
+};
+const priColor={hoch:"#DC2626",mittel:"#EA580C",niedrig:"#4F7CEC"};
+const priBg={hoch:"#FFF1F1",mittel:"#FFF7ED",niedrig:"#EEF3FF"};
+
+function seedData(){
+  const d=o=>{const x=new Date();x.setDate(x.getDate()+o);return fmtD(x)};
+  return{
+    todos:[
+      {id:uid(),title:"Angebot Müller finalisieren",cat:"geschäftlich",status:"offen",deadline:d(1)},
+      {id:uid(),title:"Wocheneinkauf",cat:"privat",status:"erledigt",deadline:d(0)},
+      {id:uid(),title:"Vertriebsmeeting vorbereiten",cat:"geschäftlich",status:"erledigt",deadline:d(0)},
+      {id:uid(),title:"Sport: Laufen 30 min",cat:"privat",status:"offen",deadline:d(2)},
+      {id:uid(),title:"Pipeline-Report erstellen",cat:"geschäftlich",status:"offen",deadline:d(3)},
+    ],
+    appointments:[
+      {id:uid(),title:"Team-Sync",date:d(1),time:"09:00",cat:"geschäftlich",context:"Wöchentlich"},
+      {id:uid(),title:"Kundengespräch Müller",date:d(1),time:"14:00",cat:"geschäftlich",context:"Angebot besprechen"},
+      {id:uid(),title:"Zahnarzt",date:d(3),time:"11:00",cat:"privat",context:""},
+    ],
+    clients:[
+      {id:uid(),name:"Müller GmbH",status:"aktiv",notes:"Angebot läuft, Q3-Start geplant."},
+      {id:uid(),name:"Schmidt & Co",status:"potenziell",notes:"Erstgespräch diese Woche."},
+      {id:uid(),name:"Weber AG",status:"abgeschlossen",notes:"Abgeschlossen, Referenz anfragen."},
+    ],
+    opportunities:[
+      {id:uid(),title:"LinkedIn Präsenz ausbauen",cat:"Marketing",priority:"hoch",status:"in Umsetzung"},
+      {id:uid(),title:"Partnernetzwerk erweitern",cat:"Netzwerk",priority:"mittel",status:"offen"},
+      {id:uid(),title:"Neues Service-Paket entwickeln",cat:"Vertrieb",priority:"hoch",status:"offen"},
+    ],
+  };
+}
+
+// ─── Global state (simple reactive store) ────────────────────────────────────
+let STATE={
+  tab:"dashboard",
+  data: lsLoad(SK)||seedData(),
+  habits: lsLoad(HK)||{},
+  modal:null,       // null | {type, extra}
+  fabOpen:false,
+  mobMenu:false,
+  filter:{cat:"alle",status:"alle"},
+  weekOff:0,
+  expandedClient:null,
+  navOpen:new Set(["__planen","__ich","__business"]),
+  sleepModal:null,  // dateStr
+};
+
+function setState(patch){
+  Object.assign(STATE,typeof patch==="function"?patch(STATE):patch);
+  render();
+}
+function setData(d){STATE.data=d;lsSave(SK,d);render()}
+function setHabits(h){STATE.habits=h;lsSave(HK,h);render()}
+
+// ─── DOM helpers ──────────────────────────────────────────────────────────────
+const h=(tag,attrs,...children)=>{
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="style"&&typeof v==="object")Object.assign(el.style,v);
+    else if(k==="className")el.className=v;
+    else if(k.startsWith("on")&&typeof v==="function")el.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(k==="checked")el.checked=v;
+    else if(k==="value"&&(tag==="input"||tag==="select"||tag==="textarea")){
+      el.value=v||"";
+      el.setAttribute("value",v||"");
+    }
+    else if(k!=="key")el.setAttribute(k,v);
+  });
+  children.flat(Infinity).forEach(c=>{
+    if(c==null||c===false||c===undefined)return;
+    el.appendChild(typeof c==="string"||typeof c==="number"?document.createTextNode(c):c);
+  });
+  return el;
+};
+const div=(a,...c)=>h("div",a,...c);
+const span=(a,...c)=>h("span",a,...c);
+const btn=(a,...c)=>h("button",a,...c);
+const inp=a=>h("input",a);
+const sel=(a,...c)=>h("select",a,...c);
+const opt=(v,label,sel_)=>{const o=h("option",{value:v},label);if(sel_===v)o.selected=true;return o};
+const svg=(d,w=12,ht=10)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("width",w);s.setAttribute("height",ht);s.setAttribute("viewBox",`0 0 ${w} ${ht}`);s.setAttribute("fill","none");const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("stroke","white");p.setAttribute("stroke-width","1.8");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");s.appendChild(p);return s};
+const checkSVG=()=>svg("M1.5 5L4.5 8L10.5 2");
+const prog=(pct,color,height=5)=>div({className:"prog-wrap",style:{height:height+"px",background:"#EBEBEA"}},div({className:"prog-fill",style:{width:Math.min(pct||0,100)+"%",height:"100%",background:color||C.accent}}));
+const sect=(label)=>div({className:"sect-label"},label);
+const card=(...c)=>div({className:"card"},...c);
+const cardSm=(onclick,...c)=>{const el=div({className:"card-sm"},...c);if(onclick){el.style.cursor="pointer";el.addEventListener("click",onclick);}return el};
+const row=(...c)=>div({style:{display:"flex",alignItems:"center"}},...c);
+const delBtn=(onclick)=>btn({className:"del-btn",onClick:onclick},"×");
+const tag=(text,bg,color)=>span({className:"tag",style:{background:bg,color:color}},text);
+const statusBadge=s=>{const m={aktiv:[C.bizBg,C.biz],potenziell:[C.orangeBg,C.orange],abgeschlossen:[C.greenBg,C.green],"in Umsetzung":[C.orangeBg,C.orange],offen:[C.accentBg,C.accent]};const[bg,col]=m[s]||[C.bg,C.muted];return tag(s,bg,col)};
+
+function fmGroup(label,inner){
+  const wrap=div({className:"fg"});
+  if(label){const l=document.createElement("label");l.className="fg-label";l.textContent=label;wrap.appendChild(l);}
+  wrap.appendChild(inner);
+  return wrap;
+}
+function mkInp(type,placeholder,value,onchange,extraStyle){
+  const i=inp({type:type||"text",placeholder:placeholder||"",className:"inp"});
+  if(value!==undefined)i.value=value||"";
+  if(onchange)i.addEventListener("input",e=>onchange(e.target.value));
+  if(extraStyle)Object.assign(i.style,extraStyle);
+  return i;
+}
+function mkSel(options,value,onchange){
+  const s=sel({className:"sel"},
+    ...options.map(([v,l])=>opt(v,l,value))
+  );
+  s.addEventListener("change",e=>onchange(e.target.value));
+  return s;
+}
+
+// ─── Modal helper ─────────────────────────────────────────────────────────────
+function showModal(titleText,content,width=420){
+  const overlay=div({className:"overlay",onClick:e=>{if(e.target===overlay){overlay.remove();}}});
+  const box=div({className:"modal-box",style:{width:width+"px"}});
+  const hdr=div({style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"18px"}});
+  const title=div({style:{fontSize:"16px",fontWeight:"700"}},titleText);
+  const close=btn({style:{background:"none",border:"none",fontSize:"22px",cursor:"pointer",color:C.muted,lineHeight:"1"},onClick:()=>overlay.remove()},"×");
+  hdr.append(title,close);
+  box.append(hdr,...(Array.isArray(content)?content:[content]));
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  const firstInput=box.querySelector("input,select");
+  if(firstInput)setTimeout(()=>firstInput.focus(),50);
+  return {overlay,close:()=>overlay.remove()};
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────────────────
+const NAV=[
+  {id:"dashboard",icon:"⊞",label:"Dashboard"},
+  {id:"__planen",icon:"📋",label:"Planen",children:[
+    {id:"todos",icon:"✓",label:"To-Dos"},
+    {id:"appointments",icon:"📅",label:"Termine"},
+  ]},
+  {id:"__ich",icon:"🧘",label:"Ich",children:[
+    {id:"habits",icon:"🌙",label:"Habit Tracker"},
+  ]},
+  {id:"__business",icon:"💼",label:"Business",children:[
+    {id:"clients",icon:"👥",label:"Kunden"},
+    {id:"opportunities",icon:"🚀",label:"Potenziale"},
+    {id:"stats",icon:"📈",label:"Statistiken"},
+  ]},
+];
+
+function buildSidebar(){
+  const sb=div({className:"sidebar"});
+  const logoWrap=div({style:{padding:"22px 18px 16px",borderBottom:`1px solid ${C.border}`}});
+  const dot=div({style:{width:"8px",height:"8px",borderRadius:"50%",background:C.accent,display:"inline-block",marginRight:"8px"}});
+  const logoText=div({style:{fontSize:"14px",fontWeight:"700",letterSpacing:"-0.3px",display:"flex",alignItems:"center"}},dot,"Mein Planer");
+  const logoSub=div({style:{fontSize:"10px",color:C.faint,marginTop:"3px"}},"Persönlicher Bereich");
+  logoWrap.append(logoText,logoSub);
+  const navWrap=div({style:{padding:"8px 10px",flex:"1"}});
+
+  NAV.forEach(item=>{
+    if(!item.children){
+      const b=btn({className:"nav-item"+(STATE.tab===item.id?" active":"")},
+        span({style:{fontSize:"13px",width:"18px",textAlign:"center",flexShrink:"0"}},item.icon)," ",item.label
+      );
+      b.addEventListener("click",()=>setState({tab:item.id,mobMenu:false}));
+      navWrap.appendChild(b);
+    } else {
+      const isOpen=STATE.navOpen.has(item.id);
+      const grpWrap=div({style:{marginBottom:"2px"}});
+      const chev=span({style:{fontSize:"9px",color:C.faint,display:"inline-block",transform:isOpen?"rotate(90deg)":"rotate(0deg)",transition:"transform .15s"}},"▶");
+      const grpBtn=btn({className:"nav-item",style:{justifyContent:"space-between"}},
+        span({style:{display:"flex",alignItems:"center",gap:"9px"}},
+          span({style:{fontSize:"13px",width:"18px",textAlign:"center"}},item.icon),item.label
+        ),chev
+      );
+      grpBtn.addEventListener("click",()=>{
+        const s=new Set(STATE.navOpen);
+        s.has(item.id)?s.delete(item.id):s.add(item.id);
+        setState({navOpen:s});
+      });
+      grpWrap.appendChild(grpBtn);
+      if(isOpen){
+        item.children.forEach(ch=>{
+          const cb=btn({className:"nav-item child"+(STATE.tab===ch.id?" active":"")},
+            span({style:{fontSize:"11px",width:"18px",textAlign:"center"}},ch.icon)," ",ch.label
+          );
+          cb.addEventListener("click",()=>setState({tab:ch.id,mobMenu:false}));
+          grpWrap.appendChild(cb);
+        });
+      }
+      navWrap.appendChild(grpWrap);
+    }
+  });
+
+  const footer=div({style:{padding:"12px 18px",borderTop:`1px solid ${C.borderL}`}},
+    div({style:{fontSize:"10px",color:C.faint}},"Ziel: 5 Aktivitäten / Woche")
+  );
+  sb.append(logoWrap,navWrap,footer);
+  return sb;
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+function buildDashboard(){
+  const{data,habits}=STATE;
+  const ts=todayStr(),goal=5;
+  const todosDone=data.todos.filter(t=>t.status==="erledigt"&&inWeek(t.deadline)).length;
+  const apptWeek=data.appointments.filter(a=>inWeek(a.date)).length;
+  const total=todosDone+apptWeek,pct=Math.min(Math.round(total/goal*100),100);
+  const todosOpen=data.todos.filter(t=>t.status==="offen"&&inWeek(t.deadline)).length;
+  const bizOpen=data.todos.filter(t=>t.status==="offen"&&t.cat==="geschäftlich").length;
+  const privOpen=data.todos.filter(t=>t.status==="offen"&&t.cat==="privat").length;
+  const upTodos=data.todos.filter(t=>t.status==="offen").sort((a,b)=>(a.deadline||"9999")>(b.deadline||"9999")?1:-1).slice(0,5);
+  const upAppts=data.appointments.filter(a=>a.date>=ts).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,4);
+  const histW=[-4,-3,-2,-1,0].map(o=>({lbl:o===0?"Jetzt":`W${o}`,v:data.todos.filter(t=>t.status==="erledigt"&&inWeek(t.deadline,o)).length+data.appointments.filter(a=>inWeek(a.date,o)).length}));
+  const maxH=Math.max(...histW.map(w=>w.v),1);
+  const todayH=HABITS.map(h2=>({...h2,val:habits?.[ts]?.[h2.id],done:h2.type==="check"?!!habits?.[ts]?.[h2.id]:(typeof habits?.[ts]?.[h2.id]==="number"&&habits?.[ts]?.[h2.id]>=h2.target)}));
+  const habitsDone=todayH.filter(x=>x.done).length;
+
+  const wrap=div({});
+
+  // GM Banner
+  const banner=div({style:{background:"linear-gradient(135deg,#1A1A2E 0%,#16213E 50%,#0F3460 100%)",borderRadius:"14px",padding:"20px 24px",marginBottom:"20px",position:"relative",overflow:"hidden"}});
+  banner.append(
+    div({style:{position:"absolute",top:"-20px",right:"-20px",width:"120px",height:"120px",borderRadius:"50%",background:"rgba(79,124,236,.15)"}}),
+    div({style:{position:"absolute",bottom:"-30px",left:"60px",width:"80px",height:"80px",borderRadius:"50%",background:"rgba(124,92,236,.1)"}}),
+    div({style:{fontSize:"11px",fontWeight:"600",color:"rgba(255,255,255,.4)",letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:"8px"}},"Dein täglicher Fokus"),
+    div({style:{fontSize:"19px",fontWeight:"700",color:"#fff",lineHeight:"1.35",letterSpacing:"-0.3px"}},
+      "Was muss ich heute tun, um ",span({style:{color:"#4F7CEC"}},"General Manager")," zu werden?"
+    ),
+    div({style:{marginTop:"14px",display:"flex",gap:"10px",flexWrap:"wrap"}},
+      div({style:{background:"rgba(79,124,236,.2)",borderRadius:"8px",padding:"6px 12px",fontSize:"11.5px",color:"rgba(255,255,255,.8)",fontWeight:"500"}},`🎯 ${bizOpen} offene Business-Tasks`),
+      div({style:{background:"rgba(34,197,94,.15)",borderRadius:"8px",padding:"6px 12px",fontSize:"11.5px",color:"rgba(255,255,255,.8)",fontWeight:"500"}},`✅ ${habitsDone}/3 Habits heute`)
+    )
+  );
+  wrap.appendChild(banner);
+
+  // Stats grid
+  const grid=div({className:"grid3"});
+  [{v:`${todosDone}/${data.todos.filter(t=>inWeek(t.deadline)).length}`,l:"To-Dos Woche",c:C.accent},{v:apptWeek,l:"Termine Woche",c:C.purple},{v:`${pct}%`,l:"Wochenziel",c:pct>=100?C.green:C.accent}].forEach(s=>{
+    grid.appendChild(div({className:"card",style:{marginBottom:"0",padding:"14px 16px"}},
+      div({style:{fontSize:"24px",fontWeight:"700",color:s.c,letterSpacing:"-1px",lineHeight:"1"}},String(s.v)),
+      div({style:{fontSize:"11px",color:C.muted,marginTop:"4px"}},s.l)
+    ));
+  });
+  grid.style.marginBottom="14px";
+  wrap.appendChild(grid);
+
+  // Progress card
+  const pc=card(
+    div({style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"8px"}},
+      div({style:{fontSize:"11px",fontWeight:"600",color:C.muted,textTransform:"uppercase",letterSpacing:".06em"}},`Wochenfortschritt — Ziel: ${goal} Aktivitäten`),
+      div({style:{fontSize:"11px",color:todosOpen>0?C.orange:C.green,fontWeight:"600"}},todosOpen>0?`${todosOpen} offen`:"Alles erledigt ✓")
+    ),
+    prog(pct,pct>=100?C.green:C.accent,7),
+    div({style:{display:"flex",gap:"16px",marginTop:"8px",flexWrap:"wrap",alignItems:"center"}},
+      span({style:{fontSize:"11px",color:C.muted}},"● ",span({style:{color:C.accent}},`${todosDone} To-Dos`)),
+      span({style:{fontSize:"11px",color:C.muted}},"● ",span({style:{color:C.purple}},`${apptWeek} Termine`)),
+      div({style:{marginLeft:"auto",display:"flex",gap:"6px",flexWrap:"wrap"}},
+        span({style:{fontSize:"11px",background:C.bizBg,color:C.biz,borderRadius:"99px",padding:"2px 8px",fontWeight:"600"}},`Business: ${bizOpen} offen`),
+        span({style:{fontSize:"11px",background:C.privBg,color:C.priv,borderRadius:"99px",padding:"2px 8px",fontWeight:"600"}},`Privat: ${privOpen} offen`)
+      )
+    )
+  );
+  wrap.appendChild(pc);
+
+  // Habits heute
+  const hCard=card(
+    div({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"12px"}},
+      div({className:"sect-label"},`Habits heute — ${habitsDone}/${HABITS.length}`),
+      btn({className:"btn-sm",onClick:()=>setState({tab:"habits"})},"Alle →")
+    ),
+    div({style:{display:"flex",gap:"8px",flexWrap:"wrap"}},
+      ...todayH.map(h2=>div({style:{flex:"1",minWidth:"110px",display:"flex",alignItems:"center",gap:"8px",padding:"10px 12px",borderRadius:"10px",background:h2.done?h2.colorBg:C.bg,border:`1.5px solid ${h2.done?h2.color:C.border}`,transition:"all .2s"}},
+        span({style:{fontSize:"20px"}},h2.icon),
+        div({},
+          div({style:{fontSize:"11.5px",fontWeight:"600",color:h2.done?h2.color:C.text}},h2.label),
+          div({style:{fontSize:"10px",color:C.muted}},h2.type==="number"?typeof h2.val==="number"?`${h2.val}h`:"-":h2.done?"✓":h2.unit)
+        )
+      ))
+    )
+  );
+  wrap.appendChild(hCard);
+
+  // Two columns
+  const twoCol=div({className:"grid2"});
+
+  // Open todos
+  const tc=div({className:"card",style:{marginBottom:"0"}});
+  const tcHdr=div({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"10px"}});
+  tcHdr.append(div({className:"sect-label"},"Offene Aufgaben"),btn({className:"btn-sm",onClick:()=>setState({tab:"todos"})},"Alle →"));
+  tc.appendChild(tcHdr);
+  if(upTodos.length===0)tc.appendChild(div({style:{fontSize:"12px",color:C.muted}},"Alles erledigt ✓"));
+  upTodos.forEach(t=>{
+    const r=div({style:{display:"flex",alignItems:"center",gap:"8px",padding:"6px 0",borderBottom:`1px solid ${C.borderL}`}});
+    r.append(
+      div({style:{width:"3px",height:"14px",borderRadius:"2px",flexShrink:"0",background:t.cat==="geschäftlich"?C.biz:C.priv}}),
+      div({style:{flex:"1",fontSize:"12.5px",color:C.text,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},t.title),
+      t.deadline?div({style:{fontSize:"10px",color:C.muted,flexShrink:"0"}},fmtDate(t.deadline)):null
+    );
+    tc.appendChild(r);
+  });
+  twoCol.appendChild(tc);
+
+  // Upcoming appts
+  const ac=div({className:"card",style:{marginBottom:"0"}});
+  const acHdr=div({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"10px"}});
+  acHdr.append(div({className:"sect-label"},"Nächste Termine"),btn({className:"btn-sm",onClick:()=>setState({tab:"appointments"})},"Alle →"));
+  ac.appendChild(acHdr);
+  if(upAppts.length===0)ac.appendChild(div({style:{fontSize:"12px",color:C.muted}},"Keine Termine"));
+  upAppts.forEach(a=>{
+    const r=div({style:{padding:"6px 0",borderBottom:`1px solid ${C.borderL}`}});
+    const rr=div({style:{display:"flex",alignItems:"center",gap:"6px"}});
+    rr.append(
+      div({style:{width:"3px",height:"14px",borderRadius:"2px",flexShrink:"0",background:a.cat==="geschäftlich"?C.biz:C.priv}}),
+      div({style:{flex:"1",fontSize:"12.5px",fontWeight:"500",color:C.text}},a.title)
+    );
+    r.append(rr,div({style:{fontSize:"10.5px",color:C.accent,marginTop:"1px",paddingLeft:"9px"}},WDFULL[dIdx(a.date)]+(a.time?", "+fmtTime(a.time):"")));
+    ac.appendChild(r);
+  });
+  twoCol.appendChild(ac);
+  wrap.appendChild(twoCol);
+
+  // Mini chart
+  const ch=card(
+    div({className:"sect-label"},"Wochenvergleich"),
+    div({style:{display:"flex",alignItems:"flex-end",gap:"6px",height:"64px"}},
+      ...histW.map((w,i)=>{
+        const hh=Math.max(w.v/maxH*54,w.v>0?5:2);
+        return div({style:{flex:"1",display:"flex",flexDirection:"column",alignItems:"center",gap:"3px"}},
+          div({style:{fontSize:"9px",fontWeight:"600",color:w.v>0?C.text:"#DDD"}},w.v||""),
+          div({style:{width:"100%",height:hh+"px",borderRadius:"3px 3px 0 0",background:i===4?C.accent:"#E4E4E2",minHeight:"2px"}}),
+          div({style:{fontSize:"8.5px",color:i===4?C.accent:"#BBB",fontWeight:i===4?700:400}},w.lbl)
+        );
+      })
+    )
+  );
+  wrap.appendChild(ch);
+  return wrap;
+}
+
+// ─── Todos ────────────────────────────────────────────────────────────────────
+function buildTodos(){
+  const{data,filter}=STATE;
+  const weekDone=data.todos.filter(t=>t.status==="erledigt"&&inWeek(t.deadline)).length;
+
+  const filtered=data.todos.filter(t=>{
+    if(filter.cat!=="alle"&&t.cat!==filter.cat)return false;
+    if(filter.status!=="alle"&&t.status!==filter.status)return false;
+    return true;
+  }).sort((a,b)=>{if(a.status!==b.status)return a.status==="offen"?-1:1;return(a.deadline||"9999")>(b.deadline||"9999")?1:-1});
+
+  const biz=filtered.filter(t=>t.cat==="geschäftlich");
+  const priv=filtered.filter(t=>t.cat==="privat");
+  const groups=filter.cat==="alle"
+    ?[{label:"Geschäftlich",items:biz,col:C.biz},{label:"Privat",items:priv,col:C.priv}].filter(g=>g.items.length>0)
+    :[{label:filter.cat==="geschäftlich"?"Geschäftlich":"Privat",items:filtered,col:filter.cat==="geschäftlich"?C.biz:C.priv}];
+
+  const toggle=id=>{const todos=data.todos.map(t=>t.id===id?{...t,status:t.status==="erledigt"?"offen":"erledigt"}:t);setData({...data,todos})};
+  const del=id=>setData({...data,todos:data.todos.filter(t=>t.id!==id)});
+
+  const wrap=div({});
+  const hdr=div({style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px"}});
+  hdr.append(
+    div({},div({style:{fontSize:"20px",fontWeight:"700",letterSpacing:"-0.4px"}},"To-Dos"),div({style:{fontSize:"12px",color:C.muted,marginTop:"3px"}},`${weekDone} von 5 diese Woche erledigt`)),
+    btn({className:"btn",onClick:()=>openTodoModal()},"+ Neue Aufgabe")
+  );
+  wrap.appendChild(hdr);
+
+  // Filter bar
+  const fb=div({className:"card",style:{padding:"11px 16px",marginBottom:"14px"}});
+  const fbr=div({style:{display:"flex",gap:"6px",flexWrap:"wrap",alignItems:"center"}});
+  fbr.append(span({style:{fontSize:"10.5px",color:C.muted,marginRight:"2px"}},"Kategorie:"));
+  ["alle","geschäftlich","privat"].forEach(v=>{
+    const b=btn({className:filter.cat===v?"btn":"btn-sm",style:{fontSize:"11px"},onClick:()=>setState({filter:{...filter,cat:v}})},v==="alle"?"Alle":v==="geschäftlich"?"Geschäftlich":"Privat");
+    fbr.appendChild(b);
+  });
+  fbr.appendChild(div({style:{width:"1px",height:"18px",background:C.border,margin:"0 4px"}}));
+  fbr.append(span({style:{fontSize:"10.5px",color:C.muted,marginRight:"2px"}},"Status:"));
+  ["alle","offen","erledigt"].forEach(v=>{
+    const b=btn({className:filter.status===v?"btn":"btn-sm",style:{fontSize:"11px"},onClick:()=>setState({filter:{...filter,status:v}})},v==="alle"?"Alle":v==="offen"?"Offen":"Erledigt");
+    fbr.appendChild(b);
+  });
+  fb.appendChild(fbr);
+  wrap.appendChild(fb);
+
+  groups.forEach(g=>{
+    const gWrap=div({style:{marginBottom:"20px"}});
+    const gHdr=div({style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"8px"}});
+    gHdr.append(div({style:{width:"3px",height:"16px",borderRadius:"2px",background:g.col}}),span({style:{fontSize:"10.5px",fontWeight:"700",color:g.col,textTransform:"uppercase",letterSpacing:".06em"}},`${g.label} (${g.items.length})`));
+    gWrap.appendChild(gHdr);
+    const list=div({className:"card",style:{padding:"0",overflow:"hidden"}});
+    if(g.items.length===0)list.appendChild(div({style:{padding:"16px 20px",fontSize:"13px",color:C.muted}},"Keine Einträge."));
+    g.items.forEach((t,i)=>{
+      const row2=div({style:{display:"flex",alignItems:"center",gap:"12px",padding:"13px 18px",borderBottom:i<g.items.length-1?`1px solid ${C.borderL}`:"none",background:t.status==="erledigt"?"#FAFAFA":"#fff"}});
+      const cb=btn({className:"check-btn",style:{width:"22px",height:"22px",background:t.status==="erledigt"?g.col:"transparent",border:t.status==="erledigt"?"none":`2px solid ${C.border}`},onClick:()=>toggle(t.id)});
+      if(t.status==="erledigt")cb.appendChild(checkSVG());
+      const info=div({style:{flex:"1",minWidth:"0"}},
+        div({style:{fontSize:"13.5px",fontWeight:"500",color:t.status==="erledigt"?"#AAA":C.text,textDecoration:t.status==="erledigt"?"line-through":"none",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},t.title),
+        t.deadline?div({style:{fontSize:"11px",color:C.muted,marginTop:"2px"}},fmtDate(t.deadline)):null
+      );
+      row2.append(cb,info,delBtn(e=>{e.stopPropagation();del(t.id)}));
+      list.appendChild(row2);
+    });
+    gWrap.appendChild(list);
+    wrap.appendChild(gWrap);
+  });
+  return wrap;
+}
+
+function openTodoModal(){
+  let f={title:"",cat:"geschäftlich",deadline:""};
+  const titleI=mkInp("text","Was soll erledigt werden?","",v=>f.title=v);
+  const catS=mkSel([["geschäftlich","Geschäftlich"],["privat","Privat"]],f.cat,v=>f.cat=v);
+  const dlI=mkInp("date","",f.deadline,v=>f.deadline=v);
+  const grid=div({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px"}});
+  grid.append(fmGroup("Kategorie",catS),fmGroup("Deadline",dlI));
+  const saveBtn=btn({className:"btn",onClick:()=>{
+    if(!titleI.value.trim())return;
+    f.title=titleI.value;
+    setData({...STATE.data,todos:[...STATE.data.todos,{id:uid(),...f,status:"offen"}]});
+    m.close();
+  }},"Speichern");
+  const cancelBtn=btn({className:"btn-ghost",onClick:()=>m.close()},"Abbrechen");
+  const footer=div({style:{display:"flex",justifyContent:"flex-end",gap:"8px",marginTop:"6px"}},cancelBtn,saveBtn);
+  const m=showModal("✅ Neue Aufgabe",[fmGroup("Titel",titleI),grid,footer]);
+  titleI.addEventListener("keydown",e=>{if(e.key==="Enter"){saveBtn.click();}});
+}
+
+// ─── Appointments ─────────────────────────────────────────────────────────────
+function buildAppointments(){
+  const{data,weekOff}=STATE;
+  const{start}=weekBounds(weekOff);
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return fmtD(d)});
+  const allA=data.appointments.filter(a=>inWeek(a.date,weekOff));
+  const biz=allA.filter(a=>a.cat==="geschäftlich"),priv=allA.filter(a=>a.cat==="privat");
+  const{start:ws,end:we}=weekBounds(weekOff);
+  const wLabel=weekOff===0?"Diese Woche":weekOff===1?"Nächste Woche":weekOff===-1?"Letzte Woche":"";
+  const wRange=`${ws.toLocaleDateString("de-DE",{day:"numeric",month:"short"})}–${we.toLocaleDateString("de-DE",{day:"numeric",month:"short"})}`;
+  const del=id=>setData({...data,appointments:data.appointments.filter(a=>a.id!==id)});
+
+  const wrap=div({});
+  const hdr=div({style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px"}});
+  hdr.append(
+    div({},div({style:{fontSize:"20px",fontWeight:"700",letterSpacing:"-0.4px"}},"Termine"),div({style:{fontSize:"12px",color:C.muted,marginTop:"3px"}},`${wLabel} · ${wRange}`)),
+    div({style:{display:"flex",gap:"8px"}},btn({className:"btn-sm",onClick:()=>setState({weekOff:0})},"Heute"),btn({className:"btn",onClick:()=>openApptModal()},"+ Neuer Termin"))
+  );
+  wrap.appendChild(hdr);
+
+  // Week nav
+  const nav=div({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"16px"}});
+  nav.append(
+    btn({className:"btn-ghost",onClick:()=>setState({weekOff:weekOff-1})},"← Vorherige"),
+    span({style:{fontSize:"12px",fontWeight:"600",color:weekOff===0?C.accent:C.text}},wLabel||wRange),
+    btn({className:"btn-ghost",onClick:()=>setState({weekOff:weekOff+1})},"Nächste →")
+  );
+  wrap.appendChild(nav);
+
+  // Two columns
+  const cols=div({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"16px"}});
+  [[biz,C.biz,"geschäftlich"],[priv,C.priv,"privat"]].forEach(([items,col,catName])=>{
+    const c=card();
+    const ch=div({style:{display:"flex",alignItems:"center",gap:"6px",marginBottom:"10px"}});
+    ch.append(div({style:{width:"3px",height:"14px",borderRadius:"2px",background:col}}),span({style:{fontSize:"10px",fontWeight:"700",color:col,textTransform:"uppercase",letterSpacing:".07em"}},`${catName==="geschäftlich"?"Geschäftlich":"Privat"} (${items.length})`));
+    c.appendChild(ch);
+    days.forEach(d=>{
+      const dayItems=items.filter(a=>a.date===d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+      const isT=d===todayStr()&&weekOff===0,idx=(new Date(d).getDay()+6)%7;
+      const dWrap=div({style:{marginBottom:"14px"}});
+      const dHdr=div({style:{fontSize:"10px",fontWeight:"700",color:isT?col:C.muted,textTransform:"uppercase",letterSpacing:".06em",marginBottom:"5px",display:"flex",alignItems:"center",gap:"6px"}});
+      const dot2=div({style:{width:"20px",height:"20px",borderRadius:"50%",background:isT?col:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:"0"}});
+      dot2.appendChild(span({style:{fontSize:"9px",fontWeight:"800",color:isT?"#fff":C.faint}},new Date(d).getDate()));
+      dHdr.append(dot2,WDFULL[idx]+(isT?" — Heute":""));
+      dWrap.appendChild(dHdr);
+      if(dayItems.length===0)dWrap.appendChild(div({style:{fontSize:"11px",color:"#D0D0CE",paddingLeft:"26px",paddingBottom:"2px"}},"—"));
+      dayItems.forEach(a=>{
+        const ar=div({style:{display:"flex",alignItems:"center",gap:"9px",padding:"9px 12px 9px 26px",marginBottom:"4px",borderRadius:"8px",background:catName==="geschäftlich"?C.bizBg:C.privBg,border:`1px solid ${catName==="geschäftlich"?"#DBEAFE":"#D1FAE5"}`}});
+        ar.append(
+          div({style:{fontSize:"11.5px",fontWeight:"700",color:col,width:"34px",flexShrink:"0"}},fmtTime(a.time)||"–"),
+          div({style:{flex:"1",minWidth:"0"}},
+            div({style:{fontSize:"13px",fontWeight:"500",color:C.text,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},a.title),
+            a.context?div({style:{fontSize:"11px",color:C.muted,marginTop:"1px"}},a.context):null
+          ),
+          delBtn(e=>{e.stopPropagation();del(a.id)})
+        );
+        dWrap.appendChild(ar);
+      });
+      c.appendChild(dWrap);
+    });
+    cols.appendChild(c);
+  });
+  wrap.appendChild(cols);
+  return wrap;
+}
+
+function openApptModal(){
+  let f={title:"",date:todayStr(),time:"",cat:"geschäftlich",context:""};
+  const titleI=mkInp("text","Terminbezeichnung…","",v=>f.title=v);
+  const dateI=mkInp("date","",f.date,v=>f.date=v);
+  const timeI=mkInp("time","",f.time,v=>f.time=v);
+  const catS=mkSel([["geschäftlich","Geschäftlich"],["privat","Privat"]],f.cat,v=>f.cat=v);
+  const ctxI=mkInp("text","z.B. Kunde, Projekt…","",v=>f.context=v);
+  const grid=div({style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px"}});
+  grid.append(fmGroup("Datum",dateI),fmGroup("Uhrzeit",timeI),fmGroup("Kategorie",catS));
+  const saveBtn=btn({className:"btn",onClick:()=>{
+    if(!titleI.value.trim()||!dateI.value)return;
+    f.title=titleI.value;f.context=ctxI.value;
+    setData({...STATE.data,appointments:[...STATE.data.appointments,{id:uid(),...f}]});
+    m.close();
+  }},"Speichern");
+  const m=showModal("📅 Neuer Termin",[fmGroup("Titel",titleI),grid,fmGroup("Kontext (optional)",ctxI),div({style:{display:"flex",justifyContent:"flex-end",gap:"8px",marginTop:"6px"}},btn({className:"btn-ghost",onClick:()=>m.close()},"Abbrechen"),saveBtn)]);
+}
+
+// ─── Habits ───────────────────────────────────────────────────────────────────
+function buildHabits(){
+  const{habits}=STATE;
+  const days=last7(),ts=todayStr();
+  const getV=(ds,hid)=>habits?.[ds]?.[hid];
+  const setV=(ds,hid,val)=>{const next={...(habits||{}),[ds]:{...(habits?.[ds]||{}),[hid]:val}};setHabits(next)};
+  const toggle=(ds,hid)=>setV(ds,hid,!getV(ds,hid));
+
+  const weekStats=HABITS.map(h=>{
+    const vals=days.map(d=>getV(d,h.id));
+    const done=vals.filter(v=>h.type==="check"?!!v:(typeof v==="number"&&v>=h.target)).length;
+    let streak=0;
+    for(let i=6;i>=0;i--){const v=getV(days[i],h.id);const ok=h.type==="check"?!!v:(typeof v==="number"&&v>=h.target);if(ok)streak++;else if(i<6)break;}
+    const nv=vals.filter(v=>typeof v==="number");
+    const avg=nv.length?(nv.reduce((a,b)=>a+b,0)/nv.length).toFixed(1):null;
+    return{...h,done,streak,avg};
+  });
+
+  const wrap=div({});
+  wrap.append(
+    div({style:{marginBottom:"22px"}},
+      div({style:{fontSize:"20px",fontWeight:"700",letterSpacing:"-0.4px",marginBottom:"3px"}},"Habit Tracker"),
+      div({style:{fontSize:"12px",color:C.muted}},"Deine täglichen Routinen — letzte 7 Tage")
+    )
+  );
+
+  // Quick entry today
+  const qCard=div({className:"card",style:{borderColor:C.accentBg}});
+  qCard.appendChild(sect("Heute eintragen"));
+  const qRow=div({style:{display:"flex",gap:"10px",flexWrap:"wrap"}});
+  HABITS.forEach(h=>{
+    const val=getV(ts,h.id);
+    const done=h.type==="check"?!!val:(typeof val==="number"&&val>=h.target);
+    const hBtn=btn({style:{display:"flex",alignItems:"center",gap:"10px",padding:"12px 16px",flex:"1 1 140px",borderRadius:"11px",border:`1.5px solid ${done?h.color:C.border}`,background:done?h.colorBg:"#fff",cursor:"pointer",transition:"all .18s",textAlign:"left"}});
+    const iconWrap=div({style:{width:"36px",height:"36px",borderRadius:"50%",background:done?h.color:C.bg,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"18px",flexShrink:"0",transition:"background .18s"}});
+    if(done){iconWrap.appendChild(checkSVG());iconWrap.firstChild.setAttribute("width","16");iconWrap.firstChild.setAttribute("height","13");}
+    else iconWrap.textContent=h.icon;
+    hBtn.append(iconWrap,div({},
+      div({style:{fontSize:"13px",fontWeight:"600",color:done?h.color:C.text}},h.label),
+      div({style:{fontSize:"11px",color:C.muted,marginTop:"1px"}},h.type==="number"?typeof val==="number"?`${val} Std eingetragen`:`Ziel: ${h.target} Std`:done?"Erledigt ✓":h.unit)
+    ));
+    hBtn.addEventListener("click",()=>{
+      if(h.type==="number")openSleepModal(ts);
+      else{toggle(ts,h.id);}
+    });
+    qRow.appendChild(hBtn);
+  });
+  qCard.appendChild(qRow);
+  wrap.appendChild(qCard);
+
+  // 7-day grid
+  const gCard=card(sect("7-Tage Übersicht"));
+  const hdrRow=div({className:"habit-grid",style:{marginBottom:"10px"}});
+  hdrRow.appendChild(div({}));
+  days.forEach(d=>{
+    const idx=(new Date(d).getDay()+6)%7,isT=d===ts;
+    const cell=div({style:{display:"flex",flexDirection:"column",alignItems:"center",gap:"1px"}});
+    cell.append(
+      div({style:{fontSize:"9px",fontWeight:"700",color:isT?C.accent:C.faint,textTransform:"uppercase"}},WD[idx]),
+      div({style:{width:"24px",height:"24px",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"11px",fontWeight:"700",background:isT?C.accent:"transparent",color:isT?"#fff":C.muted}},new Date(d).getDate())
+    );
+    hdrRow.appendChild(cell);
+  });
+  gCard.appendChild(hdrRow);
+
+  HABITS.forEach((h,hi)=>{
+    const row2=div({className:"habit-grid",style:{padding:"8px 0",borderTop:hi>0?`1px solid ${C.borderL}`:"none"}});
+    const label=div({style:{display:"flex",alignItems:"center",gap:"6px"}},
+      span({style:{fontSize:"15px"}},h.icon),
+      div({},div({style:{fontSize:"11.5px",fontWeight:"600",color:C.text}},h.label),div({style:{fontSize:"9.5px",color:C.muted}},h.unit))
+    );
+    row2.appendChild(label);
+    days.forEach(d=>{
+      const val=getV(d,h.id),isFut=d>ts;
+      const cell=div({style:{display:"flex",justifyContent:"center"}});
+      if(h.type==="check"){
+        const done=!!val;
+        const b=btn({style:{width:"30px",height:"30px",borderRadius:"50%",border:done?"none":`2px solid ${isFut?"transparent":C.border}`,background:done?h.color:isFut?"transparent":C.bg,cursor:isFut?"default":"pointer",opacity:isFut?.25:1,display:"flex",alignItems:"center",justifyContent:"center",transition:"all .15s"}});
+        if(done)b.appendChild(checkSVG());
+        if(!isFut)b.addEventListener("click",()=>toggle(d,h.id));
+        cell.appendChild(b);
+      } else {
+        const n=typeof val==="number"?val:null,done=n!==null&&n>=h.target;
+        const b=btn({style:{width:"30px",height:"30px",borderRadius:"7px",border:`1.5px solid ${isFut?"transparent":done?h.color:C.border}`,background:done?h.colorBg:isFut?"transparent":C.bg,cursor:isFut?"default":"pointer",opacity:isFut?.25:1,fontSize:"10px",fontWeight:"700",color:done?h.color:n!==null?C.orange:C.faint,transition:"all .15s"}},n!==null?String(n):"–");
+        if(!isFut)b.addEventListener("click",()=>openSleepModal(d));
+        cell.appendChild(b);
+      }
+      row2.appendChild(cell);
+    });
+    gCard.appendChild(row2);
+  });
+  wrap.appendChild(gCard);
+
+  // Stats
+  const statsGrid=div({className:"grid3"});
+  weekStats.forEach(h=>{
+    const c=div({className:"card",style:{marginBottom:"0"}});
+    const topRow=div({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"8px"}});
+    topRow.appendChild(span({style:{fontSize:"22px"}},h.icon));
+    if(h.streak>1)topRow.appendChild(span({style:{fontSize:"10px",fontWeight:"700",color:C.orange,background:C.orangeBg,borderRadius:"99px",padding:"2px 7px"}},`🔥 ${h.streak}`));
+    c.append(topRow,div({style:{fontSize:"12.5px",fontWeight:"600",color:C.text,marginBottom:"4px"}},h.label));
+    if(h.type==="check"){
+      c.append(
+        div({style:{fontSize:"22px",fontWeight:"700",color:h.color,letterSpacing:"-1px"}},h.done,span({style:{fontSize:"13px",color:C.muted,fontWeight:"400"}},"/7")),
+        div({style:{fontSize:"10.5px",color:C.muted,marginBottom:"6px"}},"Tage diese Woche"),
+        prog(h.done/7*100,h.color)
+      );
+    } else {
+      c.append(
+        div({style:{fontSize:"22px",fontWeight:"700",color:h.color,letterSpacing:"-1px"}},h.avg||"—",span({style:{fontSize:"13px",color:C.muted,fontWeight:"400"}}," Std")),
+        div({style:{fontSize:"10.5px",color:C.muted,marginBottom:"6px"}},`Ø diese Woche · Ziel ${h.target}h`),
+        prog(h.avg?Math.min(parseFloat(h.avg)/h.target*100,100):0,h.color)
+      );
+    }
+    statsGrid.appendChild(c);
+  });
+  wrap.appendChild(statsGrid);
+  return wrap;
+}
+
+function openSleepModal(ds){
+  const cur=STATE.habits?.[ds]?.sleep;
+  const numI=inp({type:"number",min:"0",max:"24",step:"0.5",placeholder:"7.5",value:cur!==undefined?String(cur):"",style:{width:"100%",padding:"14px",border:`1px solid ${C.border}`,borderRadius:"8px",fontSize:"32px",fontWeight:"700",textAlign:"center",background:"#FAFAFA",color:C.purple,boxSizing:"border-box"}});
+  const presetsRow=div({style:{display:"flex",flexWrap:"wrap",gap:"6px",marginBottom:"16px"}});
+  [5,6,6.5,7,7.5,8,8.5,9].forEach(p=>{
+    const pb=btn({style:{padding:"6px 12px",borderRadius:"7px",border:`1.5px solid ${C.border}`,background:"#fff",color:C.muted,fontSize:"12.5px",fontWeight:"600"}},p+"h");
+    pb.addEventListener("click",()=>{numI.value=String(p);});
+    presetsRow.appendChild(pb);
+  });
+  const saveBtn=btn({className:"btn",style:{background:C.purple},onClick:()=>{
+    const n=parseFloat(numI.value.replace(",","."));
+    if(!isNaN(n)&&n>=0&&n<=24){
+      const next={...(STATE.habits||{}),[ds]:{...(STATE.habits?.[ds]||{}),sleep:n}};
+      setHabits(next);m.close();
+    }
+  }},"Speichern");
+  const m=showModal("🌙 Schlafstunden",[fmGroup("Stunden geschlafen",numI),presetsRow,div({style:{display:"flex",justifyContent:"flex-end",gap:"8px"}},btn({className:"btn-ghost",onClick:()=>m.close()},"Abbrechen"),saveBtn)],340);
+  numI.addEventListener("keydown",e=>{if(e.key==="Enter")saveBtn.click()});
+}
+
+// ─── Clients ──────────────────────────────────────────────────────────────────
+function buildClients(){
+  const{data}=STATE;
+  const del=id=>{setData({...data,clients:data.clients.filter(c=>c.id!==id)});if(STATE.expandedClient===id)setState({expandedClient:null})};
+  const relAppts=name=>data.appointments.filter(a=>a.context?.toLowerCase().includes(name.toLowerCase()));
+  const grouped=["aktiv","potenziell","abgeschlossen"].map(s=>({status:s,items:data.clients.filter(c=>c.status===s)})).filter(g=>g.items.length);
+
+  const wrap=div({});
+  const hdr=div({style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px"}});
+  hdr.append(
+    div({},div({style:{fontSize:"20px",fontWeight:"700",letterSpacing:"-0.4px"}},"Kunden"),div({style:{fontSize:"12px",color:C.muted,marginTop:"3px"}},`${data.clients.filter(c=>c.status==="aktiv").length} aktiv · ${data.clients.filter(c=>c.status==="potenziell").length} potenziell`)),
+    btn({className:"btn",onClick:()=>openClientModal()},"+ Neuer Kunde")
+  );
+  wrap.appendChild(hdr);
+
+  grouped.forEach(({status,items})=>{
+    const gWrap=div({style:{marginBottom:"20px"}});
+    gWrap.appendChild(div({style:{fontSize:"10px",fontWeight:"700",color:C.muted,textTransform:"uppercase",letterSpacing:".07em",marginBottom:"7px"}},`${status.charAt(0).toUpperCase()+status.slice(1)} (${items.length})`));
+    items.forEach(c=>{
+      const isExp=STATE.expandedClient===c.id;
+      const cCard=div({className:"card-sm",style:{cursor:"pointer",borderColor:isExp?C.accent:C.border}});
+      const topRow=div({style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between"}});
+      topRow.append(
+        div({style:{flex:"1"}},div({style:{fontSize:"13.5px",fontWeight:"600"}},c.name),c.notes?div({style:{fontSize:"11.5px",color:C.muted,marginTop:"2px"}},c.notes):null),
+        div({style:{display:"flex",gap:"6px",alignItems:"center"}},statusBadge(c.status),delBtn(e=>{e.stopPropagation();del(c.id)}))
+      );
+      cCard.appendChild(topRow);
+      if(isExp){
+        const expand=div({style:{marginTop:"10px",paddingTop:"10px",borderTop:`1px solid ${C.borderL}`}});
+        expand.appendChild(div({style:{fontSize:"10.5px",color:C.muted,marginBottom:"5px"}},"Verknüpfte Termine:"));
+        const ra=relAppts(c.name);
+        if(ra.length===0)expand.appendChild(div({style:{fontSize:"12px",color:C.faint}},"Keine"));
+        ra.forEach(a=>expand.appendChild(div({style:{fontSize:"12px",color:"#555",padding:"2px 0"}},`📅 ${a.title} · ${fmtDate(a.date)} ${fmtTime(a.time)}`)));
+        cCard.appendChild(expand);
+      }
+      cCard.addEventListener("click",()=>setState({expandedClient:isExp?null:c.id}));
+      gWrap.appendChild(cCard);
+    });
+    wrap.appendChild(gWrap);
+  });
+  return wrap;
+}
+
+function openClientModal(){
+  let f={name:"",status:"aktiv",notes:""};
+  const nameI=mkInp("text","Kundenname…","",v=>f.name=v);
+  const stS=mkSel([["aktiv","Aktiv"],["potenziell","Potenziell"],["abgeschlossen","Abgeschlossen"]],f.status,v=>f.status=v);
+  const notI=mkInp("text","Kurze Notiz…","",v=>f.notes=v);
+  const grid=div({style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px"}});
+  grid.append(fmGroup("Status",stS),fmGroup("Notizen",notI));
+  const saveBtn=btn({className:"btn",onClick:()=>{
+    if(!nameI.value.trim())return;
+    f.name=nameI.value;
+    setData({...STATE.data,clients:[...STATE.data.clients,{id:uid(),...f}]});
+    m.close();
+  }},"Speichern");
+  const m=showModal("👤 Neuer Kunde",[fmGroup("Name",nameI),grid,div({style:{display:"flex",justifyContent:"flex-end",gap:"8px",marginTop:"6px"}},btn({className:"btn-ghost",onClick:()=>m.close()},"Abbrechen"),saveBtn)]);
+}
+
+// ─── Opportunities ────────────────────────────────────────────────────────────
+function buildOpportunities(){
+  const{data}=STATE;
+  const cats=[...new Set(data.opportunities.map(o=>o.cat))];
+  const del=id=>setData({...data,opportunities:data.opportunities.filter(o=>o.id!==id)});
+  const cycle=id=>{const nx={"offen":"in Umsetzung","in Umsetzung":"offen"};setData({...data,opportunities:data.opportunities.map(o=>o.id===id?{...o,status:nx[o.status]||"offen"}:o)})};
+
+  const wrap=div({});
+  const hdr=div({style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px"}});
+  hdr.append(
+    div({},div({style:{fontSize:"20px",fontWeight:"700",letterSpacing:"-0.4px"}},"Wachstumspotenziale"),div({style:{fontSize:"12px",color:C.muted,marginTop:"3px"}},`${data.opportunities.length} Ideen · ${data.opportunities.filter(o=>o.status==="in Umsetzung").length} in Umsetzung`)),
+    btn({className:"btn",onClick:()=>openOppModal()},"+ Neue Idee")
+  );
+  wrap.appendChild(hdr);
+
+  cats.forEach(cat=>{
+    const gWrap=div({style:{marginBottom:"20px"}});
+    gWrap.appendChild(div({style:{fontSize:"10px",fontWeight:"700",color:C.muted,textTransform:"uppercase",letterSpacing:".07em",marginBottom:"7px"}},`${cat} (${data.opportunities.filter(o=>o.cat===cat).length})`));
+    data.opportunities.filter(o=>o.cat===cat).forEach(o=>{
+      const oCard=div({className:"card-sm"});
+      const row2=div({style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between"}});
+      const info=div({style:{flex:"1",minWidth:"0"}},div({style:{fontSize:"13.5px",fontWeight:"500",marginBottom:"6px"}},o.title));
+      const tags=div({style:{display:"flex",gap:"6px",flexWrap:"wrap"}});
+      tags.append(
+        span({className:"tag",style:{background:priBg[o.priority],color:priColor[o.priority]}},o.priority),
+        btn({style:{fontSize:"10.5px",fontWeight:"600",padding:"2px 7px",borderRadius:"99px",border:"none",cursor:"pointer",background:o.status==="in Umsetzung"?C.orangeBg:C.accentBg,color:o.status==="in Umsetzung"?C.orange:C.accent},onClick:()=>cycle(o.id)},o.status)
+      );
+      info.appendChild(tags);
+      row2.append(info,delBtn(e=>{e.stopPropagation();del(o.id)}));
+      oCard.appendChild(row2);
+      gWrap.appendChild(oCard);
+    });
+    wrap.appendChild(gWrap);
+  });
+  return wrap;
+}
+
+function openOppModal(){
+  let f={title:"",cat:"Vertrieb",priority:"hoch",status:"offen"};
+  const titleI=mkInp("text","Idee oder Potenzial…","",v=>f.title=v);
+  const catS=mkSel([["Vertrieb","Vertrieb"],["Marketing","Marketing"],["Netzwerk","Netzwerk"],["Produkt","Produkt"],["Sonstiges","Sonstiges"]],f.cat,v=>f.cat=v);
+  const priS=mkSel([["hoch","Hoch"],["mittel","Mittel"],["niedrig","Niedrig"]],f.priority,v=>f.priority=v);
+  const stS=mkSel([["offen","Offen"],["in Umsetzung","In Umsetzung"]],f.status,v=>f.status=v);
+  const grid=div({style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px"}});
+  grid.append(fmGroup("Kategorie",catS),fmGroup("Priorität",priS),fmGroup("Status",stS));
+  const saveBtn=btn({className:"btn",onClick:()=>{
+    if(!titleI.value.trim())return;
+    f.title=titleI.value;
+    setData({...STATE.data,opportunities:[...STATE.data.opportunities,{id:uid(),...f}]});
+    m.close();
+  }},"Speichern");
+  const m=showModal("🚀 Neues Potenzial",[fmGroup("Titel",titleI),grid,div({style:{display:"flex",justifyContent:"flex-end",gap:"8px",marginTop:"6px"}},btn({className:"btn-ghost",onClick:()=>m.close()},"Abbrechen"),saveBtn)]);
+  titleI.addEventListener("keydown",e=>{if(e.key==="Enter")saveBtn.click()});
+}
+
+// ─── Statistics ───────────────────────────────────────────────────────────────
+function buildStats(){
+  const{data,habits}=STATE;
+  const weeks=Array.from({length:8},(_,i)=>i-7).map(off=>({lbl:off===0?"Jetzt":`W${off}`,todos:data.todos.filter(t=>t.status==="erledigt"&&inWeek(t.deadline,off)).length,appts:data.appointments.filter(a=>inWeek(a.date,off)).length}));
+  const maxV=Math.max(...weeks.map(w=>w.todos+w.appts),1);
+  const total=data.todos.filter(t=>t.status==="erledigt").length,open=data.todos.filter(t=>t.status==="offen").length,gWks=weeks.filter(w=>w.todos+w.appts>=5).length;
+  const cs={geschäftlich:data.todos.filter(t=>t.status==="erledigt"&&t.cat==="geschäftlich").length,privat:data.todos.filter(t=>t.status==="erledigt"&&t.cat==="privat").length};
+  const ct=cs.geschäftlich+cs.privat||1;
+  const ds7=last7();
+  const habitWeek=HABITS.map(h=>({...h,done:ds7.filter(d=>{const v=habits?.[d]?.[h.id];return h.type==="check"?!!v:(typeof v==="number"&&v>=h.target)}).length}));
+  const sv=ds7.map(d=>habits?.[d]?.sleep).filter(v=>typeof v==="number");
+  const avgSl=sv.length?(sv.reduce((a,b)=>a+b,0)/sv.length).toFixed(1):null;
+
+  const wrap=div({});
+  wrap.append(div({style:{fontSize:"20px",fontWeight:"700",letterSpacing:"-0.4px",marginBottom:"3px"}},"Statistiken"),div({style:{fontSize:"12px",color:C.muted,marginBottom:"22px"}},"Motivation durch Konsistenz"));
+
+  const g4=div({className:"grid4"});
+  [{v:total,l:"Erledigt gesamt",c:C.green},{v:open,l:"Noch offen",c:C.orange},{v:gWks,l:"Zielwochen ≥5",c:C.accent},{v:data.clients.filter(c=>c.status==="aktiv").length,l:"Aktive Kunden",c:C.purple}].forEach(s=>{
+    g4.appendChild(div({className:"card",style:{marginBottom:"0",padding:"14px 16px"}},div({style:{fontSize:"24px",fontWeight:"700",color:s.c,letterSpacing:"-1px",lineHeight:"1"}},String(s.v)),div({style:{fontSize:"11px",color:C.muted,marginTop:"4px"}},s.l)));
+  });
+  wrap.appendChild(g4);
+
+  const hCard=card(sect("Habits — Diese Woche"),div({className:"grid3",style:{marginBottom:"0"}},
+    ...habitWeek.map(h=>div({style:{padding:"12px",background:h.colorBg,borderRadius:"9px"}},
+      div({style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}},span({style:{fontSize:"18px"}},h.icon),span({style:{fontSize:"11px",fontWeight:"700",color:h.color}},`${h.done}/7`)),
+      div({style:{fontSize:"12px",fontWeight:"600",color:C.text}},h.label),
+      h.type==="number"&&avgSl?div({style:{fontSize:"10.5px",color:C.muted,marginTop:"1px"}},`Ø ${avgSl}h`):null,
+      div({style:{marginTop:"8px"}},prog(h.done/7*100,h.color,4))
+    ))
+  ));
+  wrap.appendChild(hCard);
+
+  const chCard=card(sect("Wöchentliche Aktivität — 8 Wochen"),
+    div({style:{display:"flex",alignItems:"flex-end",gap:"5px",height:"80px",marginTop:"8px"}},
+      ...weeks.map((w,i)=>{const tot=w.todos+w.appts,hh=Math.max(tot/maxV*68,tot>0?5:2);return div({style:{flex:"1",display:"flex",flexDirection:"column",alignItems:"center",gap:"3px"}},div({style:{fontSize:"9.5px",fontWeight:"600",color:tot>0?C.text:"#DDD"}},tot||""),div({style:{width:"100%",height:hh+"px",borderRadius:"4px 4px 0 0",background:i===7?C.accent:tot>=5?"#BBD0FF":"#E4E4E2",minHeight:"2px",transition:"height .5s"}}),div({style:{fontSize:"8.5px",color:i===7?C.accent:"#BBB",fontWeight:i===7?700:400}},w.lbl))})
+    ),
+    div({style:{fontSize:"10px",color:"#BBD0FF",marginTop:"6px"}},"█ Ziel ≥5 erreicht")
+  );
+  wrap.appendChild(chCard);
+
+  const g2=div({className:"grid2"});
+  const c1=div({className:"card",style:{marginBottom:"0"}});
+  c1.appendChild(sect("To-Dos nach Kategorie"));
+  [{k:"geschäftlich",col:C.biz},{k:"privat",col:C.priv}].forEach(({k,col})=>{
+    const pct=Math.round(cs[k]/ct*100);
+    c1.append(div({style:{marginBottom:"10px"}},div({style:{display:"flex",justifyContent:"space-between",marginBottom:"4px"}},span({style:{fontSize:"12px",color:C.text}},k.charAt(0).toUpperCase()+k.slice(1)),span({style:{fontSize:"11px",color:C.muted}},`${cs[k]} (${pct}%)`)),prog(pct,col)));
+  });
+  const c2=div({className:"card",style:{marginBottom:"0"}});
+  c2.appendChild(sect("Diese Woche"));
+  [{l:"To-Dos erledigt",v:data.todos.filter(t=>t.status==="erledigt"&&inWeek(t.deadline)).length,max:5,c:C.accent},{l:"Termine",v:data.appointments.filter(a=>inWeek(a.date)).length,max:5,c:C.purple},{l:"Potenziale aktiv",v:data.opportunities.filter(o=>o.status==="in Umsetzung").length,max:Math.max(data.opportunities.length,1),c:C.orange}].forEach(s=>{
+    c2.append(div({style:{marginBottom:"10px"}},div({style:{display:"flex",justifyContent:"space-between",marginBottom:"4px"}},span({style:{fontSize:"12px",color:C.text}},s.l),span({style:{fontSize:"11px",color:C.muted}},`${s.v}/${s.max}`)),prog(s.v/s.max*100,s.c)));
+  });
+  g2.append(c1,c2);
+  wrap.appendChild(g2);
+  return wrap;
+}
+
+// ─── FAB ─────────────────────────────────────────────────────────────────────
+function buildFAB(){
+  const fab=div({className:"fab"});
+  let open=false;
+  const opts=div({style:{display:"none",flexDirection:"column",alignItems:"flex-end",gap:"8px"}});
+  [{type:"todo",icon:"✅",label:"To-Do"},{type:"appointment",icon:"📅",label:"Termin"},{type:"opportunity",icon:"🚀",label:"Potenzial"}].forEach(o=>{
+    const b=btn({className:"fab-opt",onClick:()=>{open=false;mainBtn.style.transform="rotate(0deg)";opts.style.display="none";if(o.type==="todo")openTodoModal();else if(o.type==="appointment")openApptModal();else openOppModal();}},span({style:{fontSize:"16px"}},o.icon),o.label);
+    opts.appendChild(b);
+  });
+  const mainBtn=btn({className:"fab-main",onClick:()=>{open=!open;mainBtn.style.transform=open?"rotate(45deg)":"rotate(0deg)";opts.style.display=open?"flex":"none";}},"＋");
+  fab.append(opts,mainBtn);
+  return fab;
+}
+
+// ─── Mobile menu ──────────────────────────────────────────────────────────────
+function buildMobBar(){
+  const bar=div({className:"mob-bar"});
+  const logo=div({style:{fontSize:"14px",fontWeight:"700",display:"flex",alignItems:"center",gap:"8px"}},div({style:{width:"7px",height:"7px",borderRadius:"50%",background:C.accent}}),"Planer");
+  const menuBtn=btn({style:{background:"none",border:"none",fontSize:"22px",cursor:"pointer"},onClick:()=>{
+    const existing=document.getElementById("mob-drawer");
+    if(existing){existing.remove();return;}
+    const drawer=div({id:"mob-drawer",style:{position:"fixed",inset:"0",zIndex:"180"}});
+    const inner=div({style:{position:"absolute",left:"0",top:"0",height:"100%",zIndex:"190",boxShadow:"4px 0 20px rgba(0,0,0,.12)"}});
+    inner.appendChild(buildSidebar());
+    drawer.appendChild(inner);
+    drawer.addEventListener("click",e=>{if(e.target===drawer)drawer.remove();});
+    document.body.appendChild(drawer);
+  }},"☰");
+  bar.append(logo,menuBtn);
+  return bar;
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function render(){
+  const root=document.getElementById("app");
+  root.innerHTML="";
+
+  const mob=buildMobBar();
+  const sb=buildSidebar();
+  sb.className="sidebar desk-sb";
+
+  const main=div({className:"main"});
+  const content=div({className:"content"});
+
+  const t=STATE.tab;
+  if(t==="dashboard")content.appendChild(buildDashboard());
+  else if(t==="todos")content.appendChild(buildTodos());
+  else if(t==="appointments")content.appendChild(buildAppointments());
+  else if(t==="habits")content.appendChild(buildHabits());
+  else if(t==="clients")content.appendChild(buildClients());
+  else if(t==="opportunities")content.appendChild(buildOpportunities());
+  else if(t==="stats")content.appendChild(buildStats());
+
+  main.appendChild(content);
+  root.append(mob,sb,main,buildFAB());
+}
+
+render();
+</script>
+</body>
+</html>
